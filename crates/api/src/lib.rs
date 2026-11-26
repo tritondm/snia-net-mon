@@ -36,6 +36,9 @@ pub struct AppState {
     pub live: LiveHub,
     /// Ist ein Token gesetzt, verlangt jede API-Anfrage `Authorization: Bearer <token>` (WebSocket/Download: `?token=`).
     pub api_token: Option<Arc<str>>,
+    /// Zusätzliche Hostnamen, unter denen die Web-UI aufgerufen wird (z. B. `netmon.schule.at` hinter einem Reverse-Proxy).
+    /// IP-Adressen und `localhost` sind immer erlaubt.
+    pub allowed_hosts: Arc<[String]>,
     pub started_ms: i64,
     pub geo: Arc<GeoLookup>,
     /// Anomalie-Erkennung (`None`, wenn `[anomaly]` abgeschaltet ist)
@@ -76,6 +79,7 @@ pub fn router(state: AppState, frontend_dir: PathBuf) -> Router {
         .route("/pcap/{id}", get(pcap::get).merge(delete(pcap::delete)))
         .route("/live", get(live_ws))
         .layer(middleware::from_fn_with_state(state.clone(), require_token))
+        .layer(middleware::from_fn_with_state(state.clone(), check_origin))
         .with_state(state);
 
     let index = frontend_dir.join("index.html");
@@ -144,6 +148,61 @@ async fn require_token(State(state): State<AppState>, request: Request, next: Ne
     } else {
         ApiError(StatusCode::UNAUTHORIZED, model::tr("API-Token fehlt oder ist falsch", "API token missing or wrong").into()).into_response()
     }
+}
+
+/// Schutz vor Zugriffen aus fremden Webseiten im Browser:
+///
+/// - **CSRF und WebSocket-Hijacking:** Schickt der Browser einen `Origin`, muss er zum `Host` passen (oder in
+///   `allowed_hosts` stehen). Aufrufe ohne `Origin` (curl, Skripte) sind davon nicht betroffen.
+/// - **DNS-Rebinding:** Ohne `api_token` wird nur ein `Host` angenommen, der eine IP-Adresse, `localhost` oder in
+///   `allowed_hosts` ist. Eine fremde Domain, die auf 127.0.0.1 umgebogen wurde, kommt so nicht durch.
+async fn check_origin(State(state): State<AppState>, request: Request, next: Next) -> Response {
+    let headers = request.headers();
+    let get = |name: header::HeaderName| headers.get(name).and_then(|v| v.to_str().ok());
+    match request_allowed(get(header::HOST), get(header::ORIGIN), state.api_token.is_some(), &state.allowed_hosts) {
+        Ok(()) => next.run(request).await,
+        Err(msg) => {
+            tracing::warn!(host = get(header::HOST).unwrap_or("-"), origin = get(header::ORIGIN).unwrap_or("-"), "Anfrage abgewiesen: {msg}");
+            ApiError(StatusCode::FORBIDDEN, msg).into_response()
+        }
+    }
+}
+
+/// Hostname ohne Port, klein geschrieben, IPv6 ohne Klammern.
+fn host_name(authority: &str) -> String {
+    let a = authority.trim().to_ascii_lowercase();
+    if let Some(rest) = a.strip_prefix('[') {
+        return rest.split(']').next().unwrap_or("").to_string();
+    }
+    match a.rsplit_once(':') {
+        Some((h, port)) if port.chars().all(|c| c.is_ascii_digit()) => h.to_string(),
+        _ => a,
+    }
+}
+
+fn host_trusted(name: &str, allowed: &[String]) -> bool {
+    name == "localhost" || name.parse::<std::net::IpAddr>().is_ok() || allowed.iter().any(|h| h.trim().eq_ignore_ascii_case(name))
+}
+
+fn request_allowed(host: Option<&str>, origin: Option<&str>, has_token: bool, allowed: &[String]) -> Result<(), String> {
+    if let Some(origin) = origin {
+        let authority = origin.split_once("://").map(|(_, rest)| rest.split('/').next().unwrap_or("")).unwrap_or("");
+        let same = host.is_some_and(|h| h.trim().eq_ignore_ascii_case(authority));
+        let listed = !authority.is_empty() && allowed.iter().any(|h| h.trim().eq_ignore_ascii_case(&host_name(authority)));
+        if !same && !listed {
+            return Err(model::trf!("Anfrage von fremder Webseite ({origin}) abgewiesen", "request from foreign website ({origin}) rejected"));
+        }
+    }
+    if !has_token {
+        let name = host_name(host.unwrap_or(""));
+        if !host_trusted(&name, allowed) {
+            return Err(model::trf!(
+                "Hostname {name} ist nicht freigegeben: api_token setzen oder den Namen in server.allowed_hosts eintragen",
+                "host name {name} is not allowed: set api_token or add the name to server.allowed_hosts"
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
@@ -510,6 +569,34 @@ async fn live_session(mut socket: WebSocket, hub: LiveHub) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn origin_must_match_host() {
+        let none: [String; 0] = [];
+        // gleiche Seite, Skripte ohne Origin
+        assert!(request_allowed(Some("127.0.0.1:8080"), Some("http://127.0.0.1:8080"), false, &none).is_ok());
+        assert!(request_allowed(Some("localhost:8080"), None, false, &none).is_ok());
+        assert!(request_allowed(Some("[::1]:8080"), Some("http://[::1]:8080"), false, &none).is_ok());
+        // fremde Webseite (CSRF, WebSocket) – auch mit Token
+        assert!(request_allowed(Some("127.0.0.1:8080"), Some("https://evil.example"), false, &none).is_err());
+        assert!(request_allowed(Some("10.0.0.5:8080"), Some("https://evil.example"), true, &none).is_err());
+        assert!(request_allowed(Some("127.0.0.1:8080"), Some("null"), false, &none).is_err());
+        // Reverse-Proxy: Origin per HTTPS, Host vom Proxy umgeschrieben
+        let proxy = ["netmon.schule.at".to_string()];
+        assert!(request_allowed(Some("127.0.0.1:8080"), Some("https://netmon.schule.at"), true, &proxy).is_ok());
+    }
+
+    #[test]
+    fn dns_rebinding_needs_token_or_allowed_host() {
+        let none: [String; 0] = [];
+        assert!(request_allowed(Some("rebind.evil.example:8080"), None, false, &none).is_err());
+        assert!(request_allowed(Some("rebind.evil.example:8080"), Some("http://rebind.evil.example:8080"), false, &none).is_err());
+        assert!(request_allowed(Some("192.168.1.5:8080"), None, false, &none).is_ok());
+        // mit Token schützt das Token
+        assert!(request_allowed(Some("netmon.schule.at"), Some("https://netmon.schule.at"), true, &none).is_ok());
+        let listed = ["NetMon.Schule.at".to_string()];
+        assert!(request_allowed(Some("netmon.schule.at"), None, false, &listed).is_ok());
+    }
 
     #[test]
     fn public_ips_are_found_in_titles_with_ports() {

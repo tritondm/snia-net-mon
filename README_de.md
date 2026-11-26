@@ -84,13 +84,16 @@ Daten sind deshalb **personenbezogen** im Sinne der DSGVO. Das gilt besonders an
 | **Archiv** | gepackte Historie | `history.archive_dir` | 90 Tage nach dem jüngsten Flow |
 | **PCAP-Analysen** | Ergebnis einer hochgeladenen Capture-Datei: IPs, **Domains** (DNS, TLS-SNI), **HTTP-Hosts und -URLs**, erkannte Anwendungen | `index.db` | 48 h, nicht archiviert. Die Capture-Datei selbst wird direkt nach der Analyse gelöscht |
 | **Upload-Alarm** | Quelle, Ziel, Dienst, Menge und Zeitraum der Verbindung | Mail an `email.admins`, Log | je nach Mailpostfach bzw. Log-Rotation des Systems |
-| **Anomalie-Baselines** | Mittelwert und Streuung der Merkmale je Netzgruppe und – bei `host_profiles` – **je Host-IP** und Stunde | `anomaly.db` | unbegrenzt, wird laufend überschrieben |
+| **Anomalie-Baselines** | Mittelwert und Streuung der Merkmale je Netzgruppe und – bei `host_profiles` – **je Host-IP** und Stunde | `anomaly.db` | unbegrenzt, wird laufend überschrieben. Auch Host-Profile von IPs, die nicht mehr vorkommen, bleiben erhalten |
+| **Gelernte Länder** | Länder, mit denen eine Netzgruppe schon Verbindungen hatte, mit Datum der ersten | `anomaly.db` | unbegrenzt |
 | **Trainingsvektoren** | Merkmale je Host-Fenster (Volumen, Anzahl Ziele, Ports, Länder, Uhrzeit), **ohne IP-Adresse** | `anomaly.db` | 14 Tage (`ml_training_days`) |
 | **Beaconing** | Startzeiten ausgehender Verbindungen je Host, Ziel und Port | nur im Arbeitsspeicher | 12 h, weg nach einem Neustart |
-| **Auffälligkeiten** | Host-IP, Netzgruppe, Zeitraum, Befund mit Werten; bei DNS die Resolver, bei Portscans ein Auszug der Ziele | `anomaly.db`, Log, optional Mail | 30 Tage (`event_retention_days`) |
+| **Auffälligkeiten** | Host-IP, Netzgruppe, Zeitraum, Befund mit Werten; bei DNS die Resolver, bei Portscans ein Auszug der Ziele; Land und ASN der beteiligten externen IPs (z. B. bei neuen Ländern) | `anomaly.db`, Log, optional Mail | 30 Tage (`event_retention_days`) |
 | **Ausnahmen** | Art, Host-IP oder Netz, Ziel, Kommentar, Ablaufdatum | `anomaly.db` | bis zum Löschen in der Web-UI |
 
-Land und ASN einer IP werden lokal aus den GeoLite2-Dateien nachgeschlagen, nicht gespeichert. Snia-Net-Mon schickt
+Land und ASN einer IP werden lokal aus den GeoLite2-Dateien nachgeschlagen. Zu den Flows werden sie nicht gespeichert,
+sondern erst bei der Anzeige ergänzt. Gespeichert werden sie nur in den Auffälligkeiten (Befund mit Kontext) und als
+gelernte Länder je Netzgruppe, siehe Tabelle. Snia-Net-Mon schickt
 keine Verbindungsdaten nach außen. Die einzige ausgehende Verbindung ist der optionale Download der GeoIP-Datenbanken bei
 MaxMind, dabei werden nur Konto-ID und Lizenzschlüssel übertragen. Die Web-UI lädt keine externen Schriften, Skripte
 oder Bilder.

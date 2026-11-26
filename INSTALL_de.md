@@ -171,6 +171,7 @@ Eine einzige Datei: `cp config.example.toml config.toml`. Alle Schlüssel sind d
 |---|---|---|
 | `server.listen` | `127.0.0.1:8080` | Web-UI/API. Für Zugriff aus dem Netz `0.0.0.0:8080` **und** `api_token` setzen |
 | `server.api_token` | leer | Zugriffsschutz: Die Web-UI fragt einmal nach dem Token |
+| `server.allowed_hosts` | leer | weitere Hostnamen der Web-UI (eigener DNS-Name, Reverse-Proxy); IP-Adressen und `localhost` gehen immer. Ohne `api_token` werden andere Namen abgewiesen (DNS-Rebinding), Anfragen fremder Webseiten immer. Alternativ `SNIA_ALLOWED_HOSTS` |
 | `network.local_networks` | private Bereiche | interne Netze für Download/Upload-Erkennung ([Verkehrsrichtung](FEATURES_de.md#download--upload-verkehrsrichtung)) |
 | `network.exclude_networks` | leer | Netze, deren Verkehr komplett ignoriert wird ([Ausgenommene Netze](FEATURES_de.md#ausgenommene-netze)) |
 | `collector.listen` | `0.0.0.0:2055` | Empfang von NetFlow/IPFIX |

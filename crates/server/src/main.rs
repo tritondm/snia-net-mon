@@ -43,6 +43,8 @@ struct ServerConfig {
     listen: SocketAddr,
     frontend_dir: PathBuf,
     api_token: String,
+    /// Zusätzliche Hostnamen der Web-UI (Reverse-Proxy, eigener DNS-Name); IP-Adressen und localhost gehen immer
+    allowed_hosts: Vec<String>,
     /// Sprache der Texte, die das Backend erzeugt (Befunde, Fehlermeldungen, Mails): "de" oder "en".
     /// Die Web-UI wählt ihre Sprache selbst (Browser bzw. Umschalter oben rechts).
     language: String,
@@ -54,9 +56,16 @@ impl Default for ServerConfig {
             listen: "127.0.0.1:8080".parse().expect("Adresse"),
             frontend_dir: "frontend/dist".into(),
             api_token: String::new(),
+            allowed_hosts: Vec::new(),
             language: "de".into(),
         }
     }
+}
+
+/// `server.allowed_hosts` plus SNIA_ALLOWED_HOSTS (durch Komma oder Leerzeichen getrennt, z. B. aus docker compose).
+fn allowed_hosts(config: &[String]) -> Vec<String> {
+    let env = std::env::var("SNIA_ALLOWED_HOSTS").unwrap_or_default();
+    config.iter().map(String::as_str).chain(env.split([',', ' '])).map(str::trim).filter(|h| !h.is_empty()).map(str::to_string).collect()
 }
 
 /// Sprache aus SNIA_LANGUAGE (Vorrang) oder `[server] language` setzen.
@@ -728,6 +737,7 @@ async fn main() -> Result<()> {
         metrics,
         live,
         api_token: (!token.is_empty()).then(|| Arc::from(token)),
+        allowed_hosts: allowed_hosts(&config.server.allowed_hosts).into(),
         started_ms: model::now_ms(),
         geo,
         anomaly: anomaly.as_ref().map(|(handle, _)| handle.clone()),

@@ -121,10 +121,15 @@ impl Tree {
     }
 }
 
+/// Euler-Mascheroni-Konstante. Ab Rust 1.100 gibt es sie als `std::f64::consts::EGAMMA` (und clippy verlangt sie dort);
+/// solange ältere Versionen unterstützt werden, steht sie hier.
+#[allow(clippy::approx_constant)]
+const EULER_GAMMA: f64 = 0.577_215_664_901_532_9;
+
 /// Mittlere Pfadlänge einer erfolglosen Suche im binären Suchbaum mit `n` Elementen (Normierung des Scores).
 fn c(n: f64) -> f64 {
     if n > 2.0 {
-        2.0 * ((n - 1.0).ln() + 0.577_215_664_9) - 2.0 * (n - 1.0) / n
+        2.0 * ((n - 1.0).ln() + EULER_GAMMA) - 2.0 * (n - 1.0) / n
     } else if n == 2.0 {
         1.0
     } else {

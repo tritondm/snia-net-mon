@@ -22,6 +22,8 @@ services:
       # Sprache der Befunde, Fehlermeldungen und Mails (en/de); die Web-UI schaltet selbst um (oben rechts)
       SNIA_LANGUAGE: ${SNIA_LANGUAGE:-en}
       SNIA_API_TOKEN: ${SNIA_API_TOKEN:-}
+      # eigener DNS-Name der Web-UI ohne Token, z. B. netmon.schule.at (IP-Adressen und localhost gehen immer)
+      SNIA_ALLOWED_HOSTS: ${SNIA_ALLOWED_HOSTS:-}
       # GeoIP (kostenloses Konto auf maxmind.com) – leer = ohne Länder und ASN
       MAXMIND_ACCOUNT_ID: ${MAXMIND_ACCOUNT_ID:-}
       MAXMIND_LICENSE_KEY: ${MAXMIND_LICENSE_KEY:-}

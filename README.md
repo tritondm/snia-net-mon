@@ -84,13 +84,16 @@ network.
 | **Archive** | compressed history | `history.archive_dir` | 90 days after the newest flow |
 | **PCAP analyses** | result of an uploaded capture: IPs, **domains** (DNS, TLS SNI), **HTTP hosts and URLs**, detected applications | `index.db` | 48 h, not archived. The capture file itself is deleted right after the analysis |
 | **Upload alert** | source, destination, service, volume and period of the connection | mail to `email.admins`, log | depends on the mailbox and the system's log rotation |
-| **Anomaly baselines** | mean and spread of the features per network group and – with `host_profiles` – **per host IP** and hour | `anomaly.db` | unlimited, continuously overwritten |
+| **Anomaly baselines** | mean and spread of the features per network group and – with `host_profiles` – **per host IP** and hour | `anomaly.db` | unlimited, continuously overwritten. Host profiles of IPs that no longer appear are kept as well |
+| **Learned countries** | countries a network group has already had connections with, with the date of the first one | `anomaly.db` | unlimited |
 | **Training vectors** | features per host window (volume, number of peers, ports, countries, time of day), **without IP address** | `anomaly.db` | 14 days (`ml_training_days`) |
 | **Beaconing** | start times of outgoing connections per host, destination and port | memory only | 12 h, gone after a restart |
-| **Anomalies** | host IP, network group, period, finding with values; for DNS the resolvers, for port scans a sample of the targets | `anomaly.db`, log, optionally mail | 30 days (`event_retention_days`) |
+| **Anomalies** | host IP, network group, period, finding with values; for DNS the resolvers, for port scans a sample of the targets; country and ASN of the external IPs involved (e.g. for new countries) | `anomaly.db`, log, optionally mail | 30 days (`event_retention_days`) |
 | **Exceptions** | kind, host IP or network, target, comment, expiry date | `anomaly.db` | until deleted in the web UI |
 
-Country and ASN of an IP are looked up locally in the GeoLite2 files, not stored. Snia-Net-Mon does not send any
+Country and ASN of an IP are looked up locally in the GeoLite2 files. They are not stored with the flows but added when
+they are displayed. They are only stored in the anomalies (finding with context) and as learned countries per network
+group, see the table. Snia-Net-Mon does not send any
 connection data to the outside. The only outgoing connection is the optional download of the GeoIP databases from
 MaxMind, which transmits only the account ID and licence key. The web UI loads no external fonts, scripts or images.
 

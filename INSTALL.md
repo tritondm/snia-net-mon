@@ -171,6 +171,7 @@ A single file: `cp config.example.toml config.toml`. All keys are commented ther
 |---|---|---|
 | `server.listen` | `127.0.0.1:8080` | web UI/API. For access from the network `0.0.0.0:8080` **and** set `api_token` |
 | `server.api_token` | empty | access protection: the web UI asks for the token once |
+| `server.allowed_hosts` | empty | additional host names of the web UI (own DNS name, reverse proxy); IP addresses and `localhost` always work. Without `api_token` other names are rejected (DNS rebinding), requests from foreign websites always. Alternatively `SNIA_ALLOWED_HOSTS` |
 | `network.local_networks` | private ranges | internal networks for download/upload detection ([traffic direction](FEATURES.md#download--upload-traffic-direction)) |
 | `network.exclude_networks` | empty | networks whose traffic is ignored completely ([excluded networks](FEATURES.md#excluded-networks)) |
 | `collector.listen` | `0.0.0.0:2055` | reception of NetFlow/IPFIX |
