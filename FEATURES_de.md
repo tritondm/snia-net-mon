@@ -1012,6 +1012,8 @@ immer denselben Diensten deutlich weniger. Nachmessen: `cargo test -p db --relea
 
 ## Speicher: eine SQLite-Datei pro Stunde
 
+![Speicher im Überblick: Writer, data/live/ mit index.db und Stundendateien, Historie, Archiv, Abfragen und Messwerte](docs/storage_de.svg)
+
 Live-Daten und Historie sind jeweils ein Verzeichnis:
 
 ```text

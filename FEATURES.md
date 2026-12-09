@@ -1015,6 +1015,8 @@ same services considerably less. To measure yourself: `cargo test -p db --releas
 
 ## Storage: one SQLite file per hour
 
+![Storage overview: writer, data/live/ with index.db and hourly files, history, archive, queries and measured values](docs/storage.svg)
+
 Live data and history are each a directory:
 
 ```text

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" role="img" aria-label="Speicher: SQLite im WAL-Modus, eine Datei pro Stunde">
+<defs>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a6e3a1"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#89b4fa"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fab387"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6c7086"/></marker>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#89b4fa"/><stop offset="1" stop-color="#cba6f7"/></linearGradient>
+</defs>
+<rect width="1000" height="640" rx="16" fill="#1e1e2e"/>
+<text x="28" y="42" font-size="20" fill="#cdd6f4" font-weight="bold" text-anchor="start">Speicher: SQLite im WAL-Modus, eine Datei pro Stunde</text>
+<text x="28" y="66" font-size="13" fill="#a6adc8" font-weight="normal" text-anchor="start">alte Daten verschwinden als ganze Datei – kein DELETE über Millionen Zeilen</text>
+<rect x="24" y="100" width="200" height="56" rx="10" fill="#313244" stroke="#6c7086" stroke-width="1.5"/>
+<text x="124" y="123" font-size="13" fill="#cdd6f4" font-weight="bold" text-anchor="middle">Exporter</text>
+<text x="124" y="143" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">NetFlow v9 · IPFIX (UDP)</text>
+<path d="M124,156 L124,184" fill="none" stroke="#6c7086" stroke-width="2" marker-end="url(#o)"/>
+<rect x="24" y="186" width="200" height="56" rx="10" fill="#313244" stroke="#6c7086" stroke-width="1.5"/>
+<text x="124" y="209" font-size="13" fill="#cdd6f4" font-weight="bold" text-anchor="middle">Collector</text>
+<text x="124" y="229" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">Socket je Worker, lockfrei</text>
+<path d="M124,242 L124,270" fill="none" stroke="#6c7086" stroke-width="2" marker-end="url(#o)"/>
+<rect x="24" y="272" width="200" height="112" rx="10" fill="#313244" stroke="#a6e3a1" stroke-width="1.5"/>
+<text x="124" y="296" font-size="13" fill="#a6e3a1" font-weight="bold" text-anchor="middle">Writer-Thread</text>
+<text x="124" y="318" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">1 Transaktion je Batch</text>
+<text x="124" y="335" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">vorbereitetes Statement</text>
+<text x="124" y="352" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">≤ 50.000 Zeilen, Flows +</text>
+<text x="124" y="369" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">Aggregate gemeinsam</text>
+<rect x="262" y="96" width="340" height="304" rx="10" fill="#181825" stroke="url(#edge)" stroke-width="2"/>
+<text x="282" y="120" font-size="13" fill="#89b4fa" font-weight="bold" text-anchor="start">data/live/  ·  48 h (max. 72 h)</text>
+<rect x="282" y="134" width="300" height="84" rx="10" fill="#313244" stroke="#cba6f7" stroke-width="1.5"/>
+<text x="298" y="157" font-size="13" fill="#cba6f7" font-weight="bold" text-anchor="start">index.db</text>
+<text x="298" y="179" font-size="11" fill="#cdd6f4" font-weight="normal" text-anchor="start">Aggregate je Minute und Stunde</text>
+<text x="298" y="200" font-size="10.5" fill="#a6adc8" font-weight="normal" text-anchor="start">agg_ip · agg_svc · agg_pair · pcap · meta</text>
+<rect x="282" y="232" width="300" height="36" rx="10" fill="#313244" stroke="#45475a" stroke-width="1.5"/>
+<text x="296" y="255" font-size="12" fill="#cdd6f4" font-weight="normal" text-anchor="start">flows_20261016-12.db</text>
+<text x="570" y="255" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="end">abgeschlossen</text>
+<rect x="282" y="278" width="300" height="36" rx="10" fill="#313244" stroke="#45475a" stroke-width="1.5"/>
+<text x="296" y="301" font-size="12" fill="#cdd6f4" font-weight="normal" text-anchor="start">flows_20261016-13.db</text>
+<text x="570" y="301" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="end">abgeschlossen</text>
+<rect x="282" y="324" width="300" height="36" rx="10" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+<text x="296" y="347" font-size="12" fill="#cdd6f4" font-weight="normal" text-anchor="start">flows_20261016-14.db</text>
+<text x="570" y="347" font-size="11" fill="#a6e3a1" font-weight="normal" text-anchor="end">● schreibt (WAL)</text>
+<text x="282" y="388" font-size="11" fill="#6c7086" font-weight="normal" text-anchor="start">Indizes: ts · (src_ip, ts) · (dst_ip, ts)</text>
+<path d="M224,312 C250,312 250,176 280,176" fill="none" stroke="#a6e3a1" stroke-width="2" marker-end="url(#g)"/>
+<path d="M224,344 C250,344 252,342 280,342" fill="none" stroke="#a6e3a1" stroke-width="2" marker-end="url(#g)"/>
+<rect x="690" y="96" width="286" height="112" rx="10" fill="#313244" stroke="#fab387" stroke-width="1.5"/>
+<text x="706" y="120" font-size="13" fill="#fab387" font-weight="bold" text-anchor="start">history/</text>
+<text x="706" y="143" font-size="11" fill="#cdd6f4" font-weight="normal" text-anchor="start">ganze Stundendateien per rename()</text>
+<text x="706" y="162" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">Millisekunden, egal wie viel</text>
+<text x="706" y="181" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">bis 50 GB, gleicher Aufbau</text>
+<path d="M582,250 C640,250 640,150 688,150" fill="none" stroke="#fab387" stroke-width="2" marker-end="url(#p)"/>
+<path d="M833,208 L833,246" fill="none" stroke="#fab387" stroke-width="2" marker-end="url(#p)"/>
+<text x="843" y="232" font-size="11" fill="#fab387" font-weight="normal" text-anchor="start">voll → rotieren</text>
+<rect x="690" y="248" width="286" height="92" rx="10" fill="#313244" stroke="#f9e2af" stroke-width="1.5"/>
+<text x="706" y="272" font-size="13" fill="#f9e2af" font-weight="bold" text-anchor="start">archive/flows_&lt;von&gt;_&lt;bis&gt;/</text>
+<text x="706" y="295" font-size="11" fill="#cdd6f4" font-weight="normal" text-anchor="start">jede Datei zstd Stufe 19 (≈ 1/7)</text>
+<text x="706" y="315" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">entpackt erst bei Abfrage</text>
+<path d="M833,340 L833,366" fill="none" stroke="#f38ba8" stroke-width="2" marker-end="url(#p)"/>
+<rect x="690" y="368" width="286" height="32" rx="10" fill="#1e1e2e" stroke="#f38ba8" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="833" y="389" font-size="11" fill="#f38ba8" font-weight="normal" text-anchor="middle">nach 90 Tagen gelöscht</text>
+<rect x="24" y="440" width="200" height="92" rx="10" fill="#313244" stroke="#89b4fa" stroke-width="1.5"/>
+<text x="124" y="466" font-size="13" fill="#89b4fa" font-weight="bold" text-anchor="middle">Web-UI / API</text>
+<text x="124" y="488" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">Dashboard, Suche,</text>
+<text x="124" y="506" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="middle">Historie, Archiv</text>
+<rect x="262" y="430" width="340" height="50" rx="10" fill="#181825" stroke="#89b4fa" stroke-width="1.5"/>
+<text x="276" y="451" font-size="11" fill="#cdd6f4" font-weight="normal" text-anchor="start">Statistik: volle Minuten/Stunden aus</text>
+<text x="276" y="469" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">Aggregaten, nur Ränder &lt; 1 min aus Dateien</text>
+<rect x="262" y="490" width="340" height="50" rx="10" fill="#181825" stroke="#89b4fa" stroke-width="1.5"/>
+<text x="276" y="511" font-size="11" fill="#cdd6f4" font-weight="normal" text-anchor="start">Flow-Suche: Stundendateien per ATTACH</text>
+<text x="276" y="529" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">(≤ 8), neueste zuerst, Stopp am Limit</text>
+<path d="M224,474 L260,456" fill="none" stroke="#89b4fa" stroke-width="2" marker-end="url(#b)"/>
+<path d="M224,498 L260,514" fill="none" stroke="#89b4fa" stroke-width="2" marker-end="url(#b)"/>
+<path d="M432,430 L432,402" fill="none" stroke="#89b4fa" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#b)"/>
+<text x="440" y="420" font-size="10" fill="#89b4fa" font-weight="normal" text-anchor="start">lesen</text>
+<rect x="690" y="422" width="286" height="118" rx="10" fill="#181825" stroke="#94e2d5" stroke-width="1.5"/>
+<text x="706" y="444" font-size="12" fill="#94e2d5" font-weight="bold" text-anchor="start">Gemessen (Release, NVMe)</text>
+<text x="706" y="466" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">Schreiben</text>
+<text x="962" y="466" font-size="11" fill="#cdd6f4" font-weight="bold" text-anchor="end">131.000 Flows/s</text>
+<text x="706" y="483" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">Retention, 2 Mio. Flows</text>
+<text x="962" y="483" font-size="11" fill="#cdd6f4" font-weight="bold" text-anchor="end">1,0 s</text>
+<text x="706" y="500" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">  vorher: DELETE, 1 Mio.</text>
+<text x="962" y="500" font-size="11" fill="#cdd6f4" font-weight="bold" text-anchor="end">9,5 s</text>
+<text x="706" y="517" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">Top-Ports, 1 h / 3,6 Mio.</text>
+<text x="962" y="517" font-size="11" fill="#cdd6f4" font-weight="bold" text-anchor="end">0,02 s</text>
+<text x="706" y="534" font-size="11" fill="#a6adc8" font-weight="normal" text-anchor="start">Top Talker, 1 h</text>
+<text x="962" y="534" font-size="11" fill="#cdd6f4" font-weight="bold" text-anchor="end">0,45 s</text>
+<line x1="24" y1="568" x2="976" y2="568" stroke="#313244" stroke-width="1"/>
+<text x="500" y="596" font-size="11" fill="#6c7086" font-weight="normal" text-anchor="middle">PRAGMA journal_mode=WAL · synchronous=NORMAL · busy_timeout 10 s · secure_delete (Nullen) · mmap 256 MiB</text>
+<text x="500" y="618" font-size="10" fill="#45475a" font-weight="normal" text-anchor="middle">Snia-Net-Mon · crates/db</text>
+</svg>

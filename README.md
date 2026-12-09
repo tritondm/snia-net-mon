@@ -42,6 +42,15 @@ export.
 
 ![Anomaly view from the test environment: status of learning phase, baseline and Isolation Forest, below that network rule violations, a port scan with a statistical hit, external DNS and new countries](docs/anomalies.png)
 
+## How flows are stored
+
+SQLite in WAL mode, but not one big database: one file per hour plus a small `index.db` with per-minute and per-hour
+aggregates. Old data leaves by `rename()` of a whole file instead of `DELETE` over millions of rows, statistics read a
+few thousand aggregate rows instead of the raw flows. Details and measurements:
+[storage](FEATURES.md#storage-one-sqlite-file-per-hour), [retention](FEATURES.md#retention-live--history--archive).
+
+![Storage: exporters → collector → writer thread → data/live/ with index.db (aggregates) and one SQLite file per hour; whole hour files move to history/ via rename, history rotates into a zstd archive that is deleted after 90 days; queries read aggregates and attach hour files; measured 131,000 flows/s writing, retention of 2 million flows in 1.0 s](docs/storage.svg)
+
 ## Documentation
 
 | File | Contents |

@@ -42,6 +42,15 @@ IPFIX-Export.
 
 ![Anomalie-Ansicht aus der Testumgebung: Status von Lernphase, Baseline und Isolation Forest, darunter Netz-Regel-Verstöße, ein Portscan samt statistischem Treffer, externes DNS und neue Länder](docs/anomalies.png)
 
+## So werden Flows gespeichert
+
+SQLite im WAL-Modus, aber nicht eine große Datenbank: eine Datei pro Stunde plus eine kleine `index.db` mit Aggregaten
+je Minute und Stunde. Alte Daten verschwinden per `rename()` einer ganzen Datei statt per `DELETE` über Millionen Zeilen,
+Statistiken lesen ein paar tausend Summenzeilen statt der Einzel-Flows. Details und Messwerte:
+[Speicher](FEATURES_de.md#speicher-eine-sqlite-datei-pro-stunde), [Aufbewahrung](FEATURES_de.md#aufbewahrung-live--historie--archiv).
+
+![Speicher: Exporter → Collector → Writer-Thread → data/live/ mit index.db (Aggregate) und einer SQLite-Datei pro Stunde; ganze Stundendateien wandern per rename nach history/, die Historie rotiert in ein zstd-Archiv, das nach 90 Tagen gelöscht wird; Abfragen lesen Aggregate und hängen Stundendateien an; gemessen 131.000 Flows/s beim Schreiben, Retention von 2 Mio. Flows in 1,0 s](docs/storage_de.svg)
+
 ## Dokumentation
 
 | Datei | Inhalt |
